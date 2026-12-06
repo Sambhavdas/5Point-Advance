@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5Point Advance</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#222039;background:#f7f6fb;--accent:#5d39d5;--muted:#68657c;--border:#eae7f2}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9e7cff;outline-offset:3px}header{background:#fff;border-bottom:1px solid var(--border)}.top,main{max-width:1180px;margin:auto;padding:20px 26px}.top{display:flex;align-items:center;gap:24px;justify-content:space-between}.brand{font-weight:850;font-size:21px;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}.mark{background:var(--accent);color:white;padding:6px 11px;border-radius:11px}.pill{padding:6px 11px;border-radius:30px;background:#eee9ff;color:#4e329f;font-size:12px;font-weight:750}.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#281b64,#5635bc 76%,#7351da);color:#fff;border-radius:22px;padding:36px;margin:12px 0 22px}.hero:after{content:"";position:absolute;width:310px;height:310px;right:-65px;top:-115px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 32px #ffffff15,0 0 0 65px #ffffff10,0 0 0 100px #ffffff0b;pointer-events:none}.hero p{color:#eee7ff;max-width:470px;margin-bottom:0}.hero small{color:#e9dfff;font-weight:700}.hero h1{font-size:clamp(30px,5vw,48px);margin:8px 0;letter-spacing:-.055em}main{padding-bottom:90px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card{background:white;border:1px solid var(--border);border-radius:16px;padding:20px}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:27px;margin-top:6px;letter-spacing:-.04em}.section{margin-bottom:16px}.heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}h2{font-size:18px;margin:0;letter-spacing:-.035em}p,.sub{line-height:1.5}.sub{font-size:13px;color:var(--muted);margin:5px 0 14px}.barrow{display:grid;grid-template-columns:80px minmax(0,1fr) 45px;gap:10px;align-items:center;margin:14px 0;font-size:13px}progress{width:100%;height:11px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#eeeaf8}progress::-webkit-progress-bar{background:#eeeaf8}progress::-webkit-progress-value{background:#7956e2;border-radius:9px}progress::-moz-progress-bar{background:#7956e2}button,select,input{border:1px solid var(--border);border-radius:9px;padding:9px;background:#fff;color:inherit}button:hover{border-color:#a78ff2}.primary{color:white;background:var(--accent);border-color:var(--accent);font-weight:700}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;white-space:nowrap}th,td{padding:10px 8px;border-bottom:1px solid var(--border)}th{color:var(--muted)}td button{font-size:12px;padding:6px 8px}.chat-toggle,.chat{position:fixed;right:max(16px,env(safe-area-inset-right));z-index:10}
+.chat-toggle{bottom:max(16px,env(safe-area-inset-bottom));padding:12px 18px;border-radius:30px;box-shadow:0 6px 20px #281b6433}
+.chat{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 90px);overflow:auto;box-shadow:0 10px 40px #281b6433}
+.chat-close{padding:6px 10px}
+.chat .chatlog{min-height:85px;max-height:min(260px,32dvh)}.chatlog{min-height:155px;max-height:390px;overflow:auto;margin:14px 0;display:flex;flex-direction:column;gap:9px}.msg{margin:0;font-size:14px;background:#f3effe;border-radius:12px;padding:11px;white-space:pre-line;overflow-wrap:anywhere}.question{background:#5d39d5;color:white;align-self:flex-end}.prompts{display:flex;flex-wrap:wrap;gap:7px}.prompts button{font-size:12px}.chat form{display:flex;gap:7px;margin-top:13px}input{min-width:0;width:100%}dialog{width:min(420px,calc(100% - 28px));border:1px solid var(--border);border-radius:16px;padding:22px}dialog::backdrop{background:#21183b88}dialog label{display:block;margin:13px 0}dialog input{margin-top:5px}.actions{display:flex;justify-content:flex-end;gap:8px}footer{color:var(--muted);font-size:12px;margin:12px 0 0}@media(max-width:760px){.hero{padding:24px}.top,main{padding:15px}.card{padding:14px}}@media(max-width:370px){.stats{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="top"><div class="brand"><span class="mark">5</span>5Point Advance</div><span class="pill">Demo workspace</span></div></header>
+<main><section class="hero"><small>5Point Education</small><h1>Student Intelligence Dashboard</h1><p>Track attendance, spot learning gaps and plan student support from one workspace.</p></section>
+<section class="stats" aria-label="Summary"><div class="card stat"><span>Sample students</span><strong id="total"></strong></div><div class="card stat"><span>Average attendance</span><strong id="average"></strong></div><div class="card stat"><span>Topic scores below 50%</span><strong id="gaps"></strong></div></section>
+<section class="card section"><div class="heading"><h2>Attendance by class</h2><label>Class <select id="classFilter"><option value="">All classes</option></select></label></div><p class="sub">Average attendance in the sample reporting period</p><div id="bars"></div></section>
+<section class="card section"><h2>Student support tracker</h2><p class="sub">Review scores below 50% and save a follow-up plan.</p><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Topic</th><th>Score</th><th>Follow-up</th></tr></thead><tbody id="students"></tbody></table></div></section>
+<footer>5Point Advance · Fictional student records · Plans are saved in this browser.</footer></main>
+<button class="primary chat-toggle" id="chatToggle" type="button" aria-controls="chatPanel" aria-expanded="false">Ask 5Point</button>
+<aside class="card chat" id="chatPanel" aria-labelledby="chatTitle" hidden><div class="heading"><h2 id="chatTitle">Ask 5Point</h2><button class="chat-close" id="chatClose" type="button" aria-label="Close chat">✕</button></div><p class="sub">Ask about attendance, topic scores or follow-ups in English or Bengali.</p><div class="chatlog" id="chatlog" role="log" aria-live="polite"><p class="msg">Try “Which class has the lowest attendance?”</p></div><div class="prompts" id="prompts"><button>Lowest attendance</button><button>Fractions below 50%</button><button lang="bn">ফলো-আপ দেখাও</button></div><form id="chat"><input id="query" aria-label="Ask 5Point" placeholder="Ask a question…" maxlength="300" required><button class="primary">Send</button></form></aside>
+<dialog id="planDialog"><form id="planForm"><h2 id="planTitle">Support plan</h2><label>Support activity<input id="activity" maxlength="150" required></label><label>Follow-up date<input id="date" type="date" required></label><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save plan</button></div></form></dialog>
+<script>
+const records = [
+ {id:1,name:'Aarav S.',group:'VIII-A',attendance:96,topic:'Fractions',score:75},
+ {id:2,name:'Ishita R.',group:'VIII-A',attendance:92,topic:'Fractions',score:68},
+ {id:3,name:'Riya M.',group:'VIII-B',attendance:83,topic:'Fractions',score:40},
+ {id:4,name:'Arjun D.',group:'VIII-B',attendance:77,topic:'Fractions',score:45},
+ {id:5,name:'Diya B.',group:'VIII-B',attendance:92,topic:'Fractions',score:71},
+ {id:6,name:'Kabir P.',group:'IX-A',attendance:91,topic:'Algebra',score:44},
+ {id:7,name:'Anika G.',group:'IX-A',attendance:97,topic:'Algebra',score:82},
+ {id:8,name:'Neel C.',group:'IX-A',attendance:88,topic:'Algebra',score:64}
+];
+const byId = id => document.getElementById(id);
+const storageKey = '5point-advance-support-v1';
+let plans = {};
+try { plans = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+const groups = [...new Set(records.map(student => student.group))];
+const average = rows => Math.round(rows.reduce((sum, student) => sum + student.attendance, 0) / rows.length);
+const gaps = records.filter(student => student.score < 50);
+const filter = byId('classFilter');
+groups.forEach(group => filter.add(new Option(group, group)));
+let editing;
+function render() {
+ const rows = filter.value ? records.filter(student => student.group === filter.value) : records;
+ const flagged = rows.filter(student => student.score < 50);
+ byId('total').textContent = rows.length;
+ byId('average').textContent = average(rows) + '%';
+ byId('gaps').textContent = flagged.length;
+ byId('bars').replaceChildren();
+ for (const group of groups.filter(group => !filter.value || group === filter.value)) {
+  const value = average(rows.filter(student => student.group === group));
+  const row = document.createElement('div');
+  row.className = 'barrow';
+  const label = document.createElement('span');
+  label.textContent = group;
+  const bar = document.createElement('progress');
+  bar.max = 100;
+  bar.value = value;
+  bar.setAttribute('aria-label', group + ' attendance');
+  const percentage = document.createElement('strong');
+  percentage.textContent = value + '%';
+  row.append(label, bar, percentage);
+  byId('bars').append(row);
+ }
+ byId('students').replaceChildren();
+ if (!flagged.length) {
+  const cell = byId('students').insertRow().insertCell();
+  cell.colSpan = 5;
+  cell.textContent = 'No topic scores below 50% in this class.';
+ }
+ for (const student of flagged) {
+  const row = byId('students').insertRow();
+  for (const value of [student.name, student.group, student.topic, student.score + '%']) row.insertCell().textContent = value;
+  const button = document.createElement('button');
+  button.textContent = plans[student.id] ? 'Edit · ' + plans[student.id].date : 'Create plan';
+  button.onclick = () => {
+   editing = student.id;
+   byId('planTitle').textContent = 'Support plan for ' + student.name;
+   byId('activity').value = plans[editing]?.activity || '';
+   byId('date').value = plans[editing]?.date || '';
+   byId('planDialog').showModal();
+  };
+  row.insertCell().append(button);
+ }
+}
+filter.onchange = render;
+byId('cancel').onclick = () => byId('planDialog').close();
+byId('planForm').onsubmit = event => {
+ event.preventDefault();
+ const input = byId('activity');
+ if (!input.value.trim()) { input.focus(); return; }
+ const updated = {...plans, [editing]: {activity:input.value.trim(),date:byId('date').value}};
+ try { localStorage.setItem(storageKey, JSON.stringify(updated)); }
+ catch { alert('This browser could not save the plan.'); return; }
+ plans = updated;
+ byId('planDialog').close();
+ render();
+};
+function answer(question) {
+ const q = question.toLowerCase();
+ const bengali = /[\u0980-\u09ff]/.test(q);
+ if (/attendance|উপস্থিতি|অ্যাটেন্ড/.test(q)) {
+  const ranking = groups.map(group => {
+   const rows = records.filter(student => student.group === group);
+   return {group, value:average(rows), count:rows.length};
+  }).sort((a,b) => a.value - b.value);
+  return (bengali ? 'নমুনা ডেটায় ক্লাস অনুযায়ী গড় উপস্থিতি, কম থেকে বেশি' : 'Average attendance in the sample data, lowest first') + '\n' +
+   ranking.map(row => row.group + ' · ' + row.value + '% (' + row.count + ')').join('\n');
+ }
+ if (/follow|support|ফলো|পরিকল্পনা/.test(q)) {
+  const scheduled = gaps.filter(student => plans[student.id]);
+  return scheduled.length ? scheduled.map(student => student.name + ' · ' + plans[student.id].date + ' · ' + plans[student.id].activity).join('\n') :
+   bengali ? 'এই ব্রাউজারে কোনো ফলো-আপ প্ল্যান সেভ করা হয়নি।' : 'No follow-up plans are saved in this browser.';
+ }
+ if (/fractions|algebra|score|topic|ভগ্নাংশ|বীজগণিত|নম্বর/.test(q)) {
+  const topic = /fractions|ভগ্নাংশ/.test(q) ? 'Fractions' : /algebra|বীজগণিত/.test(q) ? 'Algebra' : '';
+  const matches = gaps.filter(student => !topic || student.topic === topic);
+  return (bengali ? 'নমুনা ডেটায় ৫০%-এর নিচে টপিক স্কোর' : 'Topic scores below 50% in the sample data') + '\n' +
+   matches.map(student => student.name + ' · ' + student.group + ' · ' + student.topic + ' · ' + student.score + '%').join('\n');
+ }
+ return bengali ? 'উপস্থিতি, ৫০%-এর নিচে টপিক স্কোর অথবা ফলো-আপ প্ল্যান সম্পর্কে জিজ্ঞেস করো।' :
+  'Try asking about attendance, topic scores below 50%, or saved follow-up plans.';
+}
+function ask(question) {
+ const log = byId('chatlog');
+ for (const [message, style] of [[question,'msg question'],[answer(question),'msg']]) {
+  const paragraph = document.createElement('p');
+  paragraph.className = style;
+  paragraph.textContent = message;
+  log.append(paragraph);
+ }
+ log.scrollTop = log.scrollHeight;
+}
+const chatToggle = byId('chatToggle');
+const chatPanel = byId('chatPanel');
+function setChatOpen(open) {
+ chatPanel.hidden = !open;
+ chatToggle.setAttribute('aria-expanded', String(open));
+ if (open) {
+  byId('chatClose').focus();
+  const log = byId('chatlog');
+  log.scrollTop = log.scrollHeight;
+ } else {
+  chatToggle.focus();
+ }
+}
+chatToggle.onclick = () => setChatOpen(chatPanel.hidden);
+byId('chatClose').onclick = () => setChatOpen(false);
+chatPanel.addEventListener('keydown', event => {
+ if (event.key === 'Escape') setChatOpen(false);
+});
+byId('chat').onsubmit = event => {
+ event.preventDefault();
+ const input = byId('query');
+ if (!input.value.trim()) return;
+ ask(input.value.trim());
+ input.value = '';
+};
+byId('prompts').querySelectorAll('button').forEach(button => button.onclick = () => ask(button.textContent));
+render();
+</script></body></html>

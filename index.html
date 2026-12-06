@@ -5,16 +5,44 @@
 .chat{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 90px);overflow:auto;box-shadow:0 10px 40px #281b6433}
 .chat-close{padding:6px 10px}
 .chat .chatlog{min-height:85px;max-height:min(260px,32dvh)}.chatlog{min-height:155px;max-height:390px;overflow:auto;margin:14px 0;display:flex;flex-direction:column;gap:9px}.msg{margin:0;font-size:14px;background:#f3effe;border-radius:12px;padding:11px;white-space:pre-line;overflow-wrap:anywhere}.question{background:#5d39d5;color:white;align-self:flex-end}.prompts{display:flex;flex-wrap:wrap;gap:7px}.prompts button{font-size:12px}.chat form{display:flex;gap:7px;margin-top:13px}input{min-width:0;width:100%}dialog{width:min(420px,calc(100% - 28px));border:1px solid var(--border);border-radius:16px;padding:22px}dialog::backdrop{background:#21183b88}dialog label{display:block;margin:13px 0}dialog input{margin-top:5px}.actions{display:flex;justify-content:flex-end;gap:8px}footer{color:var(--muted);font-size:12px;margin:12px 0 0}@media(max-width:760px){.hero{padding:24px}.top,main{padding:15px}.card{padding:14px}}@media(max-width:370px){.stats{grid-template-columns:1fr}}
+.toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.toolbar label{font-size:13px;color:var(--muted);display:grid;gap:5px}.toolbar label:first-child{flex:1;min-width:170px}.toolbar .actions{margin-left:auto;flex-wrap:wrap}.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}.charts{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.overview{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut{width:120px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#eeeaf8}.donut strong{display:grid;place-items:center;width:82px;aspect-ratio:1;border-radius:50%;background:white;font-size:25px}.legend{display:inline-flex;align-items:center;gap:6px;margin-right:12px}.legend::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--swatch,#7956e2)}.score{--swatch:#178c83}.flag{--swatch:#bd5b20}.clear{--swatch:#178c83}.scorebar::-webkit-progress-value{background:#178c83}.scorebar::-moz-progress-bar{background:#178c83}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.badge{padding:4px 8px;border-radius:20px;background:#e8f5f1;color:#175c50;display:inline-block}.badge.risk{background:#ffeedb;color:#85400e}dialog{max-height:calc(100dvh - 24px);overflow:auto}tbody tr:hover{background:#faf8ff}td:first-child{font-weight:700}@media(max-width:760px){.charts{grid-template-columns:1fr}main{padding-bottom:90px}}
 </style></head><body>
-<header><div class="top"><div class="brand"><span class="mark">5</span>5Point Advance</div><span class="pill">Demo workspace</span></div></header>
-<main><section class="hero"><small>5Point Education</small><h1>Student Intelligence Dashboard</h1><p>Track attendance, spot learning gaps and plan student support from one workspace.</p></section>
-<section class="stats" aria-label="Summary"><div class="card stat"><span>Sample students</span><strong id="total"></strong></div><div class="card stat"><span>Average attendance</span><strong id="average"></strong></div><div class="card stat"><span>Topic scores below 50%</span><strong id="gaps"></strong></div></section>
-<section class="card section"><div class="heading"><h2>Attendance by class</h2><label>Class <select id="classFilter"><option value="">All classes</option></select></label></div><p class="sub">Average attendance in the sample reporting period</p><div id="bars"></div></section>
-<section class="card section"><h2>Student support tracker</h2><p class="sub">Review scores below 50% and save a follow-up plan.</p><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Topic</th><th>Score</th><th>Follow-up</th></tr></thead><tbody id="students"></tbody></table></div></section>
-<footer>5Point Advance · Fictional student records · Plans are saved in this browser.</footer></main>
+<header><div class="top"><div class="brand"><span class="mark">5</span>5Point Advance</div><span class="pill">Local workspace</span></div></header>
+<main>
+<section class="hero"><small>5Point Education</small><h1>Student Intelligence Dashboard</h1><p>Monitor attendance and assessment scores, then assign and track support plans.</p></section>
+<section class="card section toolbar" aria-label="Dashboard controls">
+ <label>Search students <input id="search" type="search" placeholder="Name, class or topic"></label>
+ <label>Class <select id="classFilter"><option value="">All classes</option></select></label>
+ <label>Support <select id="riskFilter"><option value="">All students</option><option value="risk">Needs support</option><option value="open">Open plans</option><option value="done">Completed plans</option></select></label>
+ <div class="actions"><button id="export">Export CSV</button><button class="primary" id="add">Add student</button></div>
+</section>
+<section class="stats" aria-label="Summary">
+ <div class="card stat"><span>Students</span><strong id="total"></strong></div>
+ <div class="card stat"><span>Average attendance</span><strong id="average"></strong></div>
+ <div class="card stat"><span>Average score</span><strong id="scoreAverage"></strong></div>
+ <div class="card stat"><span>Need support</span><strong id="gaps"></strong></div>
+</section>
+<div class="charts section">
+ <section class="card"><h2>Class performance</h2><p class="sub"><span class="legend attendance">Attendance</span><span class="legend score">Assessment score</span></p><div id="bars"></div></section>
+ <section class="card"><h2>Support overview</h2><p class="sub">Flagged when attendance is below 80% or score is below 50%.</p><div class="overview"><div id="donut" class="donut" aria-hidden="true"><strong id="donutCount"></strong></div><div id="breakdown"></div></div></section>
+</div>
+<section class="card section"><div class="heading"><h2>Student tracker</h2><label>Sort by <select id="sort"><option value="priority">Support priority</option><option value="name">Student name</option><option value="attendance">Lowest attendance</option><option value="score">Lowest score</option></select></label></div>
+<p class="sub" id="resultCount" role="status"></p>
+<div class="scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Topic</th><th scope="col">Attendance</th><th scope="col">Score</th><th scope="col">Status</th><th scope="col">Follow-up</th><th scope="col">Record</th></tr></thead><tbody id="students"></tbody></table></div></section>
+<footer>Changes are saved in this browser. The starting records are fictional. Export CSV to keep a copy of the current view.</footer>
+</main>
 <button class="primary chat-toggle" id="chatToggle" type="button" aria-controls="chatPanel" aria-expanded="false">Ask 5Point</button>
 <aside class="card chat" id="chatPanel" aria-labelledby="chatTitle" hidden><div class="heading"><h2 id="chatTitle">Ask 5Point</h2><button class="chat-close" id="chatClose" type="button" aria-label="Close chat">✕</button></div><p class="sub">Ask about attendance, topic scores or follow-ups in English or Bengali.</p><div class="chatlog" id="chatlog" role="log" aria-live="polite"><p class="msg">Try “Which class has the lowest attendance?”</p></div><div class="prompts" id="prompts"><button>Lowest attendance</button><button>Fractions below 50%</button><button lang="bn">ফলো-আপ দেখাও</button></div><form id="chat"><input id="query" aria-label="Ask 5Point" placeholder="Ask a question…" maxlength="300" required><button class="primary">Send</button></form></aside>
-<dialog id="planDialog"><form id="planForm"><h2 id="planTitle">Support plan</h2><label>Support activity<input id="activity" maxlength="150" required></label><label>Follow-up date<input id="date" type="date" required></label><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save plan</button></div></form></dialog>
+<dialog id="studentDialog" aria-labelledby="studentTitle"><form id="studentForm">
+<h2 id="studentTitle">Student record</h2>
+<label>Name<input id="studentName" maxlength="80" required></label>
+<label>Class<input id="studentGroup" maxlength="30" placeholder="e.g. VIII-A" required></label>
+<label>Assessment topic<input id="studentTopic" maxlength="80" required></label>
+<div class="fields"><label>Attendance (%)<input id="studentAttendance" type="number" min="0" max="100" required></label>
+<label>Score (%)<input id="studentScore" type="number" min="0" max="100" required></label></div>
+<div class="actions"><button type="button" id="cancelStudent">Cancel</button><button class="primary">Save student</button></div>
+</form></dialog>
+<dialog id="planDialog" aria-labelledby="planTitle"><form id="planForm"><h2 id="planTitle">Support plan</h2><label>Support activity<input id="activity" maxlength="150" required></label><label>Follow-up date<input id="date" type="date" required></label><label>Status <select id="planStatus"><option value="open">Open</option><option value="done">Completed</option></select></label><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save plan</button></div></form></dialog>
 <script>
 const records = [
  {id:1,name:'Aarav S.',group:'VIII-A',attendance:96,topic:'Fractions',score:75},
@@ -27,95 +55,232 @@ const records = [
  {id:8,name:'Neel C.',group:'IX-A',attendance:88,topic:'Algebra',score:64}
 ];
 const byId = id => document.getElementById(id);
-const storageKey = '5point-advance-support-v1';
-let plans = {};
-try { plans = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-const groups = [...new Set(records.map(student => student.group))];
-const average = rows => Math.round(rows.reduce((sum, student) => sum + student.attendance, 0) / rows.length);
-const gaps = records.filter(student => student.score < 50);
+const dataKey = '5point-advance-students-v1';
+const planKey = '5point-advance-support-v1';
+function load(key, fallback) {
+ try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+ catch { return fallback; }
+}
+function save(key, value) {
+ try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+ catch { alert('This browser could not save the changes.'); return false; }
+}
+let students = load(dataKey, records);
+let plans = load(planKey, {});
+const flagged = student => student.attendance < 80 || student.score < 50;
+const mean = (rows, key) => rows.length
+ ? Math.round(rows.reduce((sum, student) => sum + student[key], 0) / rows.length)
+ : null;
+const percent = value => value === null ? '—' : value + '%';
+const groupNames = rows => [...new Set(rows.map(student => student.group))].sort();
 const filter = byId('classFilter');
-groups.forEach(group => filter.add(new Option(group, group)));
-let editing;
-function render() {
- const rows = filter.value ? records.filter(student => student.group === filter.value) : records;
- const flagged = rows.filter(student => student.score < 50);
- byId('total').textContent = rows.length;
- byId('average').textContent = average(rows) + '%';
- byId('gaps').textContent = flagged.length;
- byId('bars').replaceChildren();
- for (const group of groups.filter(group => !filter.value || group === filter.value)) {
-  const value = average(rows.filter(student => student.group === group));
-  const row = document.createElement('div');
-  row.className = 'barrow';
-  const label = document.createElement('span');
-  label.textContent = group;
-  const bar = document.createElement('progress');
-  bar.max = 100;
-  bar.value = value;
-  bar.setAttribute('aria-label', group + ' attendance');
-  const percentage = document.createElement('strong');
-  percentage.textContent = value + '%';
-  row.append(label, bar, percentage);
-  byId('bars').append(row);
- }
- byId('students').replaceChildren();
- if (!flagged.length) {
-  const cell = byId('students').insertRow().insertCell();
-  cell.colSpan = 5;
-  cell.textContent = 'No topic scores below 50% in this class.';
- }
- for (const student of flagged) {
-  const row = byId('students').insertRow();
-  for (const value of [student.name, student.group, student.topic, student.score + '%']) row.insertCell().textContent = value;
-  const button = document.createElement('button');
-  button.textContent = plans[student.id] ? 'Edit · ' + plans[student.id].date : 'Create plan';
-  button.onclick = () => {
-   editing = student.id;
-   byId('planTitle').textContent = 'Support plan for ' + student.name;
-   byId('activity').value = plans[editing]?.activity || '';
-   byId('date').value = plans[editing]?.date || '';
-   byId('planDialog').showModal();
-  };
-  row.insertCell().append(button);
+let activeStudent;
+let activePlan;
+let visibleStudents = [];
+
+function refreshGroups() {
+ const current = filter.value;
+ filter.replaceChildren(new Option('All classes', ''));
+ groupNames(students).forEach(group => filter.add(new Option(group, group)));
+ filter.value = [...filter.options].some(option => option.value === current) ? current : '';
+}
+
+function selectStudents() {
+ const query = byId('search').value.trim().toLowerCase();
+ const support = byId('riskFilter').value;
+ const matches = students.filter(student => {
+  const plan = plans[student.id];
+  const status = plan && (plan.status || 'open');
+  return (!filter.value || student.group === filter.value)
+   && [student.name, student.group, student.topic].some(value => value.toLowerCase().includes(query))
+   && (!support || (support === 'risk' ? flagged(student) : status === support));
+ });
+ const order = byId('sort').value;
+ if (order === 'name') return matches.sort((a, b) => a.name.localeCompare(b.name));
+ if (order === 'attendance' || order === 'score') return matches.sort((a, b) => a[order] - b[order]);
+ return matches.sort((a, b) => Number(flagged(b)) - Number(flagged(a)) || a.score - b.score);
+}
+
+function renderBars(rows) {
+ const bars = byId('bars');
+ bars.replaceChildren();
+ if (!rows.length) bars.textContent = 'No students match these filters.';
+ for (const group of groupNames(rows)) {
+  const members = rows.filter(student => student.group === group);
+  for (const [key, label] of [['attendance', 'Attendance'], ['score', 'Assessment score']]) {
+   const value = mean(members, key);
+   const row = document.createElement('div');
+   row.className = 'barrow';
+   const name = document.createElement('span');
+   name.textContent = key === 'attendance' ? group : '';
+   const bar = document.createElement('progress');
+   bar.className = key === 'score' ? 'scorebar' : '';
+   bar.max = 100;
+   bar.value = value;
+   bar.setAttribute('aria-label', group + ' ' + label);
+   const figure = document.createElement('strong');
+   figure.textContent = percent(value);
+   row.append(name, bar, figure);
+   bars.append(row);
+  }
  }
 }
-filter.onchange = render;
+
+function render() {
+ visibleStudents = selectStudents();
+ const rows = visibleStudents;
+ const risk = rows.filter(flagged).length;
+ const fraction = rows.length ? risk / rows.length : 0;
+ byId('total').textContent = rows.length;
+ byId('average').textContent = percent(mean(rows, 'attendance'));
+ byId('scoreAverage').textContent = percent(mean(rows, 'score'));
+ byId('gaps').textContent = risk;
+ byId('donutCount').textContent = rows.length;
+ byId('donut').style.background = rows.length
+  ? 'conic-gradient(#bd5b20 ' + fraction * 360 + 'deg, #178c83 0deg)'
+  : '#eeeaf8';
+ const breakdown = byId('breakdown');
+ breakdown.replaceChildren();
+ for (const [style, label, count] of [['flag','Needs support',risk],['clear','On track',rows.length - risk]]) {
+  const line = document.createElement('p');
+  line.className = 'legend ' + style;
+  line.textContent = label + ' · ' + count;
+  breakdown.append(line, document.createElement('br'));
+ }
+ renderBars(rows);
+ byId('resultCount').textContent = 'Showing ' + rows.length + ' of ' + students.length + ' students';
+ byId('export').disabled = !rows.length;
+ const body = byId('students');
+ body.replaceChildren();
+ if (!rows.length) {
+  const cell = body.insertRow().insertCell();
+  cell.colSpan = 8;
+  cell.textContent = 'No matching students. Change the search or filters.';
+ }
+ for (const student of rows) {
+  const row = body.insertRow();
+  for (const value of [student.name, student.group, student.topic, percent(student.attendance), percent(student.score)]) {
+   row.insertCell().textContent = value;
+  }
+  const badge = document.createElement('span');
+  badge.className = 'badge' + (flagged(student) ? ' risk' : '');
+  badge.textContent = flagged(student) ? 'Needs support' : 'On track';
+  row.insertCell().append(badge);
+  const plan = plans[student.id];
+  const follow = document.createElement('button');
+  follow.textContent = plan ? (plan.status === 'done' ? 'Completed' : 'Open · ' + plan.date) : 'Create plan';
+  follow.onclick = () => openPlan(student);
+  row.insertCell().append(follow);
+  const edit = document.createElement('button');
+  edit.textContent = 'Edit';
+  edit.setAttribute('aria-label', 'Edit ' + student.name);
+  edit.onclick = () => openStudent(student);
+  row.insertCell().append(edit);
+ }
+}
+
+function openStudent(student) {
+ activeStudent = student;
+ byId('studentTitle').textContent = student ? 'Edit student' : 'Add student';
+ byId('studentName').value = student?.name ?? '';
+ byId('studentGroup').value = student?.group ?? '';
+ byId('studentTopic').value = student?.topic ?? '';
+ byId('studentAttendance').value = student?.attendance ?? '';
+ byId('studentScore').value = student?.score ?? '';
+ byId('studentDialog').showModal();
+}
+
+byId('add').onclick = () => openStudent();
+byId('cancelStudent').onclick = () => byId('studentDialog').close();
+byId('studentForm').onsubmit = event => {
+ event.preventDefault();
+ const fields = ['studentName', 'studentGroup', 'studentTopic'].map(byId);
+ const blank = fields.find(field => !field.value.trim());
+ if (blank) { blank.focus(); return; }
+ const [name, group, topic] = fields.map(field => field.value.trim());
+ const record = {
+  id: activeStudent?.id ?? Math.max(0, ...students.map(student => student.id)) + 1,
+  name, group, topic,
+  attendance: byId('studentAttendance').valueAsNumber,
+  score: byId('studentScore').valueAsNumber
+ };
+ const next = activeStudent ? students.map(student => student.id === record.id ? record : student) : [...students, record];
+ if (!save(dataKey, next)) return;
+ students = next;
+ byId('studentDialog').close();
+ refreshGroups();
+ render();
+};
+
+function openPlan(student) {
+ activePlan = student.id;
+ const plan = plans[activePlan];
+ byId('planTitle').textContent = 'Support plan for ' + student.name;
+ byId('activity').value = plan?.activity ?? '';
+ byId('date').value = plan?.date ?? '';
+ byId('planStatus').value = plan?.status ?? 'open';
+ byId('planDialog').showModal();
+}
+
 byId('cancel').onclick = () => byId('planDialog').close();
 byId('planForm').onsubmit = event => {
  event.preventDefault();
- const input = byId('activity');
- if (!input.value.trim()) { input.focus(); return; }
- const updated = {...plans, [editing]: {activity:input.value.trim(),date:byId('date').value}};
- try { localStorage.setItem(storageKey, JSON.stringify(updated)); }
- catch { alert('This browser could not save the plan.'); return; }
- plans = updated;
+ const activity = byId('activity');
+ if (!activity.value.trim()) { activity.focus(); return; }
+ const next = {...plans, [activePlan]: {activity:activity.value.trim(), date:byId('date').value, status:byId('planStatus').value}};
+ if (!save(planKey, next)) return;
+ plans = next;
  byId('planDialog').close();
  render();
 };
+
+function csvCell(value) {
+ const text = String(value ?? '');
+ const safe = /^[\s]*[=+@-]/.test(text) ? "'" + text : text;
+ return '"' + safe.replaceAll('"', '""') + '"';
+}
+byId('export').onclick = () => {
+ const lines = [['Student','Class','Topic','Attendance (%)','Score (%)','Support status','Plan status','Follow-up date','Activity']];
+ for (const student of visibleStudents) {
+  const plan = plans[student.id];
+  lines.push([student.name, student.group, student.topic, student.attendance, student.score,
+   flagged(student) ? 'Needs support' : 'On track', plan ? plan.status || 'open' : '', plan?.date, plan?.activity]);
+ }
+ const file = new Blob(['\ufeff', lines.map(line => line.map(csvCell).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'});
+ const url = URL.createObjectURL(file);
+ const download = document.createElement('a');
+ download.href = url;
+ download.download = '5point-student-tracker.csv';
+ download.click();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+byId('search').oninput = render;
+[filter, byId('riskFilter'), byId('sort')].forEach(control => control.onchange = render);
+refreshGroups();
+
 function answer(question) {
  const q = question.toLowerCase();
  const bengali = /[\u0980-\u09ff]/.test(q);
- if (/attendance|উপস্থিতি|অ্যাটেন্ড/.test(q)) {
-  const ranking = groups.map(group => {
-   const rows = records.filter(student => student.group === group);
-   return {group, value:average(rows), count:rows.length};
-  }).sort((a,b) => a.value - b.value);
-  return (bengali ? 'নমুনা ডেটায় ক্লাস অনুযায়ী গড় উপস্থিতি, কম থেকে বেশি' : 'Average attendance in the sample data, lowest first') + '\n' +
-   ranking.map(row => row.group + ' · ' + row.value + '% (' + row.count + ')').join('\n');
+ const rows = visibleStudents;
+ if (/attendance|উপস্থিতি|অ্যাটেন্ড/.test(q) && rows.length) {
+  return groupNames(rows).map(group => [group, mean(rows.filter(student => student.group === group), 'attendance')])
+   .sort((a,b) => a[1] - b[1]).map(([group, value]) => group + ' · ' + percent(value)).join('\n');
  }
- if (/follow|support|ফলো|পরিকল্পনা/.test(q)) {
-  const scheduled = gaps.filter(student => plans[student.id]);
-  return scheduled.length ? scheduled.map(student => student.name + ' · ' + plans[student.id].date + ' · ' + plans[student.id].activity).join('\n') :
-   bengali ? 'এই ব্রাউজারে কোনো ফলো-আপ প্ল্যান সেভ করা হয়নি।' : 'No follow-up plans are saved in this browser.';
+ if (/follow|plan|ফলো|পরিকল্পনা/.test(q)) {
+  const open = rows.filter(student => plans[student.id] && plans[student.id].status !== 'done');
+  return open.map(student => student.name + ' · ' + plans[student.id].date + ' · ' + plans[student.id].activity).join('\n')
+   || (bengali ? 'বর্তমান ফিল্টারে কোনো খোলা ফলো-আপ নেই।' : 'There are no open follow-ups in this view.');
  }
- if (/fractions|algebra|score|topic|ভগ্নাংশ|বীজগণিত|নম্বর/.test(q)) {
-  const topic = /fractions|ভগ্নাংশ/.test(q) ? 'Fractions' : /algebra|বীজগণিত/.test(q) ? 'Algebra' : '';
-  const matches = gaps.filter(student => !topic || student.topic === topic);
-  return (bengali ? 'নমুনা ডেটায় ৫০%-এর নিচে টপিক স্কোর' : 'Topic scores below 50% in the sample data') + '\n' +
-   matches.map(student => student.name + ' · ' + student.group + ' · ' + student.topic + ' · ' + student.score + '%').join('\n');
+ if (/fractions|algebra|score|topic|support|risk|ভগ্নাংশ|বীজগণিত|নম্বর/.test(q)) {
+  const topic = /fractions|ভগ্নাংশ/.test(q) ? 'fractions' : /algebra|বীজগণিত/.test(q) ? 'algebra' : '';
+  const matches = rows.filter(student => (!topic || student.topic.toLowerCase() === topic)
+   && (/support|risk/.test(q) ? flagged(student) : student.score < 50));
+  return matches.map(student => student.name + ' · ' + student.group + ' · ' + student.topic + ' · ' + percent(student.score)).join('\n')
+   || (bengali ? 'বর্তমান ফিল্টারে কোনো ফল পাওয়া যায়নি।' : 'No matching students in this view.');
  }
- return bengali ? 'উপস্থিতি, ৫০%-এর নিচে টপিক স্কোর অথবা ফলো-আপ প্ল্যান সম্পর্কে জিজ্ঞেস করো।' :
-  'Try asking about attendance, topic scores below 50%, or saved follow-up plans.';
+ return bengali ? 'বর্তমান ফিল্টারের উপস্থিতি, নম্বর বা ফলো-আপ সম্পর্কে জিজ্ঞেস করো।'
+  : 'Ask about attendance, scores below 50%, or follow-up plans in the current view.';
 }
 function ask(question) {
  const log = byId('chatlog');
